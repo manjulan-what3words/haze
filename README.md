@@ -2,7 +2,7 @@
 
 [Open Haze](https://manjulan-what3words.github.io/haze/)
 
-A small, standalone rain player. Tap play, adjust the three volumes, or tap a sound name to mute and restore it. The mix stays on this device. Reset mix restores rain at 80%, thunder at 45%, and birds at 22%.
+A small, standalone rain player. Tap play, adjust the three volumes, or tap a sound name to mute and restore it. Birds cycles through the nightingale, original calls, a single two-note cuckoo call and small songbirds one recording at a time, with a one-second pause between them. The mix stays on this device. Reset mix restores rain at 8%, thunder at 9%, and birds at 85%.
 
 ## Offline listening
 

@@ -1,7 +1,7 @@
-const version='haze-1'
-const assets=['./','index.html','style.css','app.js','app.webmanifest','192.png','512.png','forest.jpg','rain.mp3','thunder.mp3','birds.mp3']
+const version='haze-4'
+const assets=['./','index.html','style.css','app.js','app.webmanifest','192.png','512.png','forest.jpg','rain.mp3','thunder.mp3','birds.mp3','cuckoo.mp3','small-birds.mp3','nightingale.mp3']
 self.addEventListener('install',event=>event.waitUntil(
-  caches.open(version).then(cache=>cache.addAll(assets)).then(()=>self.skipWaiting())
+  caches.open(version).then(cache=>cache.addAll(assets.map(url=>new Request(url,{cache:"reload"})))).then(()=>self.skipWaiting())
 ))
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
   for(const key of await caches.keys()){

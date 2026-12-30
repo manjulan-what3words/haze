@@ -1,10 +1,15 @@
 const $ = id => document.getElementById(id)
 const tracks = [
-  {name:'Rain', level:80, path:'M6 15a5 5 0 0 1 0-10 7 7 0 0 1 13 3 4 4 0 0 1 0 8M10 13l-2 5m7-5-3 8m6-3-1 3M6 20l-.5 1'},
-  {name:'Thunder', level:45, path:'M7 16a5 5 0 0 1-1-10 7 7 0 0 1 13 3 4 4 0 0 1-1 8M13 10l-4 6h5l-4 6'},
-  {name:'Birds', level:22, path:'M2 21l5-8 6-8a4 4 0 0 1 7 1l2 2-3 1c-1 8-5 11-12 10l-5 2Zm10-10-4 5m9-10h.1M11 19l-1 3m5-4 1 3'}
+  {name:'Rain', level:8, path:'M6 15a5 5 0 0 1 0-10 7 7 0 0 1 13 3 4 4 0 0 1 0 8M10 13l-2 5m7-5-3 8m6-3-1 3M6 20l-.5 1'},
+  {name:'Thunder', level:9, path:'M7 16a5 5 0 0 1-1-10 7 7 0 0 1 13 3 4 4 0 0 1-1 8M13 10l-4 6h5l-4 6'},
+  {name:'Birds', level:85, path:'M2 21l5-8 6-8a4 4 0 0 1 7 1l2 2-3 1c-1 8-5 11-12 10l-5 2Zm10-10-4 5m9-10h.1M11 19l-1 3m5-4 1 3'}
 ]
 let context, master, loaded, playing=false, deadline=0
+async function loadSound(file){
+  const response=await fetch(file)
+  if(!response.ok) throw Error('Missing audio')
+  return context.decodeAudioData(await response.arrayBuffer())
+}
 for(const t of tracks){
   const row=document.createElement('div')
   row.className='row'
@@ -29,23 +34,26 @@ for(const t of tracks){
   try{saved=localStorage.getItem(t.name)}catch{}
   t.set(saved!=null && +saved>=0 && +saved<=100 ? +saved : t.level)
   t.load=async()=>{
-    const response=await fetch(t.name.toLowerCase()+'.mp3')
-    if(!response.ok) throw Error('Missing audio')
-    const buffer=await context.decodeAudioData(await response.arrayBuffer())
+    const files=t.name==='Birds'
+      ? ['nightingale.mp3','birds.mp3','cuckoo.mp3','small-birds.mp3']
+      : [t.name.toLowerCase()+'.mp3']
+    const buffers=await Promise.all(files.map(loadSound))
+    let next=0
     t.gain=context.createGain()
     t.gain.gain.value=slider.value/100
     t.gain.connect(master)
-    // Keep rain continuous. Allow different quiet intervals between natural events.
+    // Only advance to the next recording once the current one has ended.
     t.start=()=>{
       const source=context.createBufferSource()
-      source.buffer=buffer
+      source.buffer=buffers[next]
+      next=(next+1)%buffers.length
       source.loop=t.name==='Rain'
       source.connect(t.gain)
       if(!source.loop){
-        source.playbackRate.value=.94+Math.random()*.12
+        if(t.name==='Thunder') source.playbackRate.value=.94+Math.random()*.12
         source.onended=()=>t.start()
       }
-      const gap=t.started? 3+Math.random()*(t.name==='Thunder'?38:14):0
+      const gap=!t.started ? 0 : t.name==='Birds' ? 1 : 3+Math.random()*38
       source.start(context.currentTime+gap)
       t.started=true
     }
